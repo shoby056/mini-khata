@@ -57,3 +57,15 @@ test("T11 (R5) A payment equal to the balance leaves 0", () => {
   equal(k.getBalance("0300-1"), 0, "Balance");
 });
 
+test("T12 (R8) Missing, badly shaped and impossible dates are refused", () => {
+  const k = shop();
+  const badDates = [undefined, "", "09-12-2026", "2026-2-9", "2026-02-30", "2026-13-01"];
+  badDates.forEach((date) => {
+    refused(k.addUdhaar("0300-1", 100, date), "Udhaar date " + date);
+    refused(k.addPayment("0300-1", 100, date), "Payment date " + date);
+  });
+  equal(k.getBalance("0300-1"), 0, "Balance after refusals");
+  accepted(k.addUdhaar("0300-1", 100, "2028-02-29"));
+  equal(k.getBalance("0300-1"), 100, "Balance after leap-day udhaar");
+});
+

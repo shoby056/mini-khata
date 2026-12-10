@@ -22,6 +22,7 @@ trust the balance instead of re-checking the paper book.
 - R5: A payment cannot be more than the balance.
 - R6: If something is refused, nothing changes and the page shows a clear message.
 - R7: The data is still there after refreshing the page.
+- R8: Every udhaar and payment needs a real calendar date written as "YYYY-MM-DD" (for example "2026-12-09"). A missing, badly shaped or impossible date is refused.
 
 ## Edge cases
 (What can go wrong? What should the app do then?)
@@ -39,8 +40,12 @@ trust the balance instead of re-checking the paper book.
   the total udhaar ever given.
 - R5: A payment bigger than the balance is refused (T7). A payment equal to
   the balance is accepted and leaves a balance of 0.
-- R2/R5: Date is needed to record when udhaar or payment happened; it must
-  look like "2026-12-09". Missing or badly shaped date: refused.
+- R8: Date is missing, not text, or not shaped "YYYY-MM-DD" (e.g.
+  "09-12-2026" or "2026-2-9"): refused for both udhaar and payment (T12).
+- R8: Date looks right but does not exist (e.g. "2026-02-30" or
+  "2026-13-01"): refused. A real date such as "2028-02-29" (leap year) is
+  accepted.
+- R8: A refused date changes nothing and the balance stays the same.
 - R3/R6: Phone with no customer: addUdhaar and addPayment are refused with a
   clear message; getBalance returns 0 and does not crash.
 - R7: savedData is missing, empty or corrupt (bad JSON shape): the khata
@@ -60,3 +65,4 @@ trust the balance instead of re-checking the paper book.
 
 ## Change log
 - Version 1: first version
+- Version 2: added R8 (the date must be a real "YYYY-MM-DD" date).

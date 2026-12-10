@@ -28,3 +28,7 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
       change and loading on start. Check: by hand, add a customer and udhaar,
       refresh and see the same balance; an over-limit udhaar shows a message and
       changes nothing; all T1 to T8 still pass in tests.html.
+- [x] Task 9 (R8): Refuse udhaar and payment with a missing, badly shaped or
+      impossible date. Check: new T12 in tests.js refuses a missing date,
+      "09-12-2026" and "2026-02-30", accepts "2028-02-29", and the balance is
+      unchanged after each refusal.

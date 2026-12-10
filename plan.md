@@ -28,15 +28,15 @@
 ## Functions
 (Which function follows which rule?)
 - createKhata(savedData): builds the khata; restores saved customers when
-  savedData is valid, otherwise starts empty. R7.
+  savedData is valid (including real dates), otherwise starts empty. R7, R8.
 - addCustomer({ name, phone, limit }): checks name, limit and duplicate phone.
   R1, R6.
 - addUdhaar(phone, amount, date): checks the customer exists, the amount is a
-  whole rupee above 0, and the balance would stay at or under the limit.
-  R2, R4, R6.
+  whole rupee above 0, the date is a real "YYYY-MM-DD" date, and the balance
+  would stay at or under the limit. R2, R4, R6, R8.
 - addPayment(phone, amount, date): checks the customer exists, the amount is
-  a whole rupee above 0, and the amount is not more than the balance.
-  R2, R5, R6.
+  a whole rupee above 0, the date is a real "YYYY-MM-DD" date, and the amount
+  is not more than the balance. R2, R5, R6, R8.
 - getBalance(phone): returns all udhaar minus all payments for that phone, as
   a number (0 if the phone is unknown). R3.
 - getData(): returns the customers and entries to be saved. R7.
@@ -48,8 +48,9 @@
 - Open tests.html in the browser after every task; T1 to T8 must all pass
   before the next task starts.
 - Add my own tests at the bottom of tests.js for the rules T1 to T8 do not
-  cover: bad name/limit, unknown phone, corrupt saved data, and the
-  getData/createKhata round trip for R7.
+  cover: bad name/limit, unknown phone, corrupt saved data, the
+  getData/createKhata round trip for R7, and the R8 date checks (missing,
+  wrong shape, impossible date).
 - Check the page by hand: add a customer, add udhaar, take a payment, refresh
   and confirm the balance is unchanged (R7); try an over-limit udhaar and an
   over-balance payment and confirm the message appears and nothing changes

@@ -49,7 +49,7 @@ function createKhata(savedData) {
         if (
           (type !== "udhaar" && type !== "payment") ||
           !isWholeRupee(entry.amount) ||
-          typeof entry.date !== "string"
+          dateError(entry.date) !== null
         ) {
           return;
         }
@@ -140,8 +140,35 @@ function createKhata(savedData) {
     return null;
   }
 
-  // R2, R3, R4, R6: the customer must exist, the amount must be valid, and
-  // the new balance must stay at or under the limit; otherwise nothing changes.
+  // R8: the date must look like "2026-12-09" and be a real calendar day.
+  function dateError(date) {
+    if (typeof date !== "string" || date === "") {
+      return "Please choose the date of the entry.";
+    }
+
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    if (!parts) {
+      return "Please enter the date as YYYY-MM-DD, for example 2026-12-09.";
+    }
+
+    var year = Number(parts[1]);
+    var month = Number(parts[2]);
+    var day = Number(parts[3]);
+    var check = new Date(Date.UTC(year, month - 1, day));
+    if (
+      check.getUTCFullYear() !== year ||
+      check.getUTCMonth() !== month - 1 ||
+      check.getUTCDate() !== day
+    ) {
+      return "That date does not exist. Please check the day and month.";
+    }
+
+    return null;
+  }
+
+  // R2, R3, R4, R6, R8: the customer must exist, the amount and date must be
+  // valid, and the new balance must stay at or under the limit; otherwise
+  // nothing changes.
   function addUdhaar(phone, amount, date) {
     var customer = findCustomer(phone);
     if (!customer) {
@@ -151,6 +178,11 @@ function createKhata(savedData) {
     var problem = amountError(amount);
     if (problem) {
       return { ok: false, error: problem };
+    }
+
+    var dateProblem = dateError(date);
+    if (dateProblem) {
+      return { ok: false, error: dateProblem };
     }
 
     var balance = balanceOf(customer);
@@ -179,6 +211,11 @@ function createKhata(savedData) {
     var problem = amountError(amount);
     if (problem) {
       return { ok: false, error: problem };
+    }
+
+    var dateProblem = dateError(date);
+    if (dateProblem) {
+      return { ok: false, error: dateProblem };
     }
 
     var balance = balanceOf(customer);
