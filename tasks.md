@@ -2,7 +2,7 @@
 
 Write 5 to 8 tasks. Each one needs its rule numbers and a check.
 
-- [ ] Task 1 (R1, R6): In logic.js, create createKhata with an empty customer
+- [x] Task 1 (R1, R6): In logic.js, create createKhata with an empty customer
       list and addCustomer, checking name, phone, whole-rupee limit above 0 and
       a duplicate phone. Check: T3 passes; addCustomer with a bad name, bad
       limit or empty phone returns ok:false with a message and adds nobody.
