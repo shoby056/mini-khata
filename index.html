@@ -1,8 +1,99 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Mini Khata</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Mini Khata</title>
+  <style>
+    body { font: 16px Arial, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 14px; color: #222; }
+    h1 { margin-bottom: 4px; }
+    h2 { font-size: 18px; margin: 24px 0 8px; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    label { display: flex; flex-direction: column; font-size: 13px; color: #555; }
+    input { font: inherit; padding: 6px; margin-top: 3px; }
+    input[type="number"] { width: 140px; }
+    button { font: inherit; padding: 7px 14px; cursor: pointer; }
+    #message { min-height: 22px; margin: 10px 0 0; padding: 8px 12px; border-radius: 5px; }
+    #message.ok { background: #dff3e6; }
+    #message.error { background: #fbe0dc; }
+    #message:empty { padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    th { background: #f4f4f4; }
+    td.num { text-align: right; }
+    .empty { color: #777; }
+  </style>
+</head>
 <body>
   <h1>Mini Khata</h1>
-  <p>Not built yet. Write the specs first.</p>
+  <p>Who owes how much, in whole rupees.</p>
+
+  <p id="message" role="status"></p>
+
+  <section>
+    <h2>Add customer</h2>
+    <form id="customer-form">
+      <label>Name
+        <input id="customer-name" type="text" autocomplete="off">
+      </label>
+      <label>Phone
+        <input id="customer-phone" type="text" autocomplete="off">
+      </label>
+      <label>Udhaar limit (Rs)
+        <input id="customer-limit" type="number" min="1" step="1">
+      </label>
+      <button type="submit">Add customer</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Add udhaar</h2>
+    <form id="udhaar-form">
+      <label>Phone
+        <input id="udhaar-phone" type="text" autocomplete="off">
+      </label>
+      <label>Amount (Rs)
+        <input id="udhaar-amount" type="number" min="1" step="1">
+      </label>
+      <label>Date
+        <input id="udhaar-date" type="date" required>
+      </label>
+      <button type="submit">Add udhaar</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Receive payment</h2>
+    <form id="payment-form">
+      <label>Phone
+        <input id="payment-phone" type="text" autocomplete="off">
+      </label>
+      <label>Amount (Rs)
+        <input id="payment-amount" type="number" min="1" step="1">
+      </label>
+      <label>Date
+        <input id="payment-date" type="date" required>
+      </label>
+      <button type="submit">Receive payment</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Customers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Phone</th>
+          <th>Limit (Rs)</th>
+          <th>Balance (Rs)</th>
+        </tr>
+      </thead>
+      <tbody id="customer-rows"></tbody>
+    </table>
+  </section>
+
+  <script src="logic.js"></script>
+  <script src="ui.js"></script>
 </body>
 </html>

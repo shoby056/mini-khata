@@ -28,4 +28,32 @@ test("T8 (R3) Two customers have separate balances", () => {
 });
 
 // MY TESTS (write these after the client change)
-// test("T9 (R8) ...", () => { ... });
+test("T9 (R7) getData and createKhata round trip keeps the balance", () => {
+  const first = shop();
+  first.addUdhaar("0300-1", 1500, "2026-12-01");
+  first.addPayment("0300-1", 500, "2026-12-02");
+  const second = createKhata(JSON.parse(JSON.stringify(first.getData())));
+  equal(second.getBalance("0300-1"), 1000, "Restored balance");
+});
+
+test("T10 (R7) Corrupt saved data gives an empty khata without crashing", () => {
+  const bad = [
+    null,
+    "not a list",
+    [{ name: "Ahmed", phone: "", limit: 5000, entries: [] }],
+    [{ name: "Ahmed", phone: "0300-1", limit: 5000, entries: [{ type: "loan", amount: 100, date: "2026-12-01" }] }]
+  ];
+  bad.forEach((saved) => {
+    const k = createKhata(saved);
+    equal(k.getBalance("0300-1"), 0, "Balance");
+    equal(k.getData().length, 0, "Customers");
+  });
+});
+
+test("T11 (R5) A payment equal to the balance leaves 0", () => {
+  const k = shop();
+  k.addUdhaar("0300-1", 1200, "2026-12-01");
+  accepted(k.addPayment("0300-1", 1200, "2026-12-02"));
+  equal(k.getBalance("0300-1"), 0, "Balance");
+});
+

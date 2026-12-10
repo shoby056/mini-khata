@@ -3,23 +3,89 @@
 function createKhata(savedData) {
   var customers = [];
 
+  // Shared check: a real whole number of rupees above 0.
+  function isWholeRupee(value) {
+    return (
+      typeof value === "number" &&
+      isFinite(value) &&
+      Number.isInteger(value) &&
+      value > 0
+    );
+  }
+
+  function cleanText(value) {
+    return typeof value === "string" ? value.trim() : "";
+  }
+
+  // R7: saved data is copied back in only when all of it looks right.
+  // Anything corrupt means we start empty instead of crashing.
+  function restore(saved) {
+    if (!Array.isArray(saved)) {
+      return;
+    }
+
+    var restored = [];
+    for (var i = 0; i < saved.length; i++) {
+      var item = saved[i] || {};
+      var name = cleanText(item.name);
+      var phone = cleanText(item.phone);
+      var limit = item.limit;
+      var entries = item.entries;
+
+      if (!name || !phone || !isWholeRupee(limit) || !Array.isArray(entries)) {
+        return;
+      }
+
+      for (var j = 0; j < restored.length; j++) {
+        if (restored[j].phone === phone) {
+          return;
+        }
+      }
+
+      var cleanEntries = [];
+      for (var e = 0; e < entries.length; e++) {
+        var entry = entries[e] || {};
+        var type = entry.type;
+        if (
+          (type !== "udhaar" && type !== "payment") ||
+          !isWholeRupee(entry.amount) ||
+          typeof entry.date !== "string"
+        ) {
+          return;
+        }
+        cleanEntries.push({ type: type, amount: entry.amount, date: entry.date });
+      }
+
+      restored.push({
+        name: name,
+        phone: phone,
+        limit: limit,
+        entries: cleanEntries
+      });
+    }
+
+    customers = restored;
+  }
+
+  restore(savedData);
+
   // R1: name and phone are trimmed and must not be empty.
   // limit must be a whole number of rupees above 0.
   function addCustomer(input) {
     var data = input || {};
 
-    var name = typeof data.name === "string" ? data.name.trim() : "";
+    var name = cleanText(data.name);
     if (!name) {
       return { ok: false, error: "Please enter the customer's name." };
     }
 
-    var phone = typeof data.phone === "string" ? data.phone.trim() : "";
+    var phone = cleanText(data.phone);
     if (!phone) {
       return { ok: false, error: "Please enter the customer's phone number." };
     }
 
     var limit = data.limit;
-    if (typeof limit !== "number" || !Number.isInteger(limit) || limit <= 0) {
+    if (!isWholeRupee(limit)) {
       return {
         ok: false,
         error: "The udhaar limit must be a whole number of rupees above 0."
@@ -74,8 +140,8 @@ function createKhata(savedData) {
     return null;
   }
 
-  // R2, R3, R6: the customer must exist and the amount must be valid;
-  // otherwise nothing changes.
+  // R2, R3, R4, R6: the customer must exist, the amount must be valid, and
+  // the new balance must stay at or under the limit; otherwise nothing changes.
   function addUdhaar(phone, amount, date) {
     var customer = findCustomer(phone);
     if (!customer) {
@@ -87,11 +153,23 @@ function createKhata(savedData) {
       return { ok: false, error: problem };
     }
 
+    var balance = balanceOf(customer);
+    if (balance + amount > customer.limit) {
+      return {
+        ok: false,
+        error:
+          "This udhaar of " + amount + " rupees would take the balance to " +
+          (balance + amount) + " rupees, above the limit of " + customer.limit +
+          " rupees."
+      };
+    }
+
     customer.entries.push({ type: "udhaar", amount: amount, date: date });
     return { ok: true };
   }
 
-  // R2, R6: same amount rule for payments. The balance rule comes later.
+  // R2, R3, R5, R6: the customer must exist, the amount must be valid, and
+  // the payment must not be more than the balance; otherwise nothing changes.
   function addPayment(phone, amount, date) {
     var customer = findCustomer(phone);
     if (!customer) {
@@ -101,6 +179,16 @@ function createKhata(savedData) {
     var problem = amountError(amount);
     if (problem) {
       return { ok: false, error: problem };
+    }
+
+    var balance = balanceOf(customer);
+    if (amount > balance) {
+      return {
+        ok: false,
+        error:
+          "This payment of " + amount + " rupees is more than the balance of " +
+          balance + " rupees."
+      };
     }
 
     customer.entries.push({ type: "payment", amount: amount, date: date });
@@ -116,10 +204,31 @@ function createKhata(savedData) {
     return balanceOf(customer);
   }
 
+  // R7: a plain copy of the customers and entries, ready to be saved.
+  function getData() {
+    var copy = [];
+    for (var i = 0; i < customers.length; i++) {
+      var customer = customers[i];
+      var entries = [];
+      for (var j = 0; j < customer.entries.length; j++) {
+        var entry = customer.entries[j];
+        entries.push({ type: entry.type, amount: entry.amount, date: entry.date });
+      }
+      copy.push({
+        name: customer.name,
+        phone: customer.phone,
+        limit: customer.limit,
+        entries: entries
+      });
+    }
+    return copy;
+  }
+
   return {
     addCustomer: addCustomer,
     addUdhaar: addUdhaar,
     addPayment: addPayment,
-    getBalance: getBalance
+    getBalance: getBalance,
+    getData: getData
   };
 }
