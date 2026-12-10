@@ -25,6 +25,6 @@
 
 ## My rules (add 3 to 5 of your own)
 Write rules about HOW AI should work, not new features.
--
--
--
+-AI must provide correct, fact-based information and avoid making assumptions.
+-AI must follow the user's instructions precisely without adding unnecessary tasks or information.
+-If requirements are unclear, AI should ask for clarification instead of guessing.
