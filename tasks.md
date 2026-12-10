@@ -6,10 +6,10 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
       list and addCustomer, checking name, phone, whole-rupee limit above 0 and
       a duplicate phone. Check: T3 passes; addCustomer with a bad name, bad
       limit or empty phone returns ok:false with a message and adds nobody.
-- [ ] Task 2 (R3): Add addUdhaar (customer must exist) and getBalance, adding
+- [x] Task 2 (R3): Add addUdhaar (customer must exist) and getBalance, adding
       udhaar to the entries and summing them. Check: T1 passes; getBalance for
       an unknown phone returns 0.
-- [ ] Task 3 (R2, R6): Refuse amounts of 0, negative, decimal, text or missing
+- [x] Task 3 (R2, R6): Refuse amounts of 0, negative, decimal, text or missing
       in addUdhaar and addPayment. Check: T4 passes and the balance stays 0.
 - [ ] Task 4 (R4): Refuse udhaar that would take the balance above the limit,
       allow exactly at the limit. Check: T5 and T6 pass, balance unchanged after
