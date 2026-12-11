@@ -2,96 +2,301 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mini Khata</title>
   <style>
-    body { font: 16px Arial, sans-serif; max-width: 760px; margin: 24px auto; padding: 0 14px; color: #222; }
-    h1 { margin-bottom: 4px; }
-    h2 { font-size: 18px; margin: 24px 0 8px; }
-    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
-    label { display: flex; flex-direction: column; font-size: 13px; color: #555; }
-    input { font: inherit; padding: 6px; margin-top: 3px; }
-    input[type="number"] { width: 140px; }
-    button { font: inherit; padding: 7px 14px; cursor: pointer; }
-    #message { min-height: 22px; margin: 10px 0 0; padding: 8px 12px; border-radius: 5px; }
-    #message.ok { background: #dff3e6; }
-    #message.error { background: #fbe0dc; }
-    #message:empty { padding: 0; }
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
-    th { background: #f4f4f4; }
-    td.num { text-align: right; }
-    .empty { color: #777; }
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --ink: #16202c;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #0f766e;
+      --accent-dark: #0b5c56;
+      --accent-soft: #e6f4f2;
+      --ok-bg: #e8f7ee;
+      --ok-ink: #12693a;
+      --ok-line: #9adcba;
+      --err-bg: #fdeceb;
+      --err-ink: #9b2c1f;
+      --err-line: #f2b3ac;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(16, 32, 48, 0.05), 0 8px 24px rgba(16, 32, 48, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 16px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 880px; margin: 0 auto; }
+
+    /* ---- Header ---- */
+    header {
+      margin: 0 -16px 24px;
+      padding: 30px 16px 26px;
+      background: linear-gradient(135deg, #0f766e 0%, #0b5c56 55%, #123f46 100%);
+      color: #fff;
+    }
+    header .wrap { padding: 0 16px; }
+    header h1 {
+      margin: 0;
+      font-size: 27px;
+      letter-spacing: -0.4px;
+      font-weight: 700;
+    }
+    header p {
+      margin: 6px 0 0;
+      color: #c9e8e4;
+      font-size: 14px;
+    }
+
+    /* ---- Message area (R6) ---- */
+    #message {
+      margin: 0 0 20px;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid transparent;
+      border-left-width: 4px;
+      font-size: 15px;
+      font-weight: 500;
+      transition: background 0.15s ease;
+    }
+    #message:empty {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    #message.ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-line);
+      border-left-color: var(--ok-ink);
+    }
+    #message.error {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: var(--err-line);
+      border-left-color: var(--err-ink);
+    }
+
+    /* ---- Form cards ---- */
+    .forms {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .card h2::before {
+      content: "";
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      font: inherit;
+      font-weight: 400;
+      color: var(--ink);
+      background: #fbfcfd;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 11px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:hover { border-color: #cbd5e1; }
+    input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    button {
+      margin-top: 2px;
+      font: inherit;
+      font-weight: 600;
+      padding: 10px 16px;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.06s ease;
+    }
+    button:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    button:active { transform: translateY(1px); }
+    button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.3);
+    }
+
+    /* ---- Customers table ---- */
+    .table-card { padding: 0; overflow: hidden; }
+    .table-card h2 { padding: 18px 18px 12px; margin: 0; }
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    thead th {
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: #f7f9fb;
+      border-bottom: 1px solid var(--line);
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f9fbfc; }
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    td:last-child { font-weight: 600; }
+    td.empty {
+      text-align: center;
+      color: var(--muted);
+      font-weight: 400;
+      padding: 26px 18px;
+    }
+
+    @media (max-width: 520px) {
+      header h1 { font-size: 22px; }
+      th, td { padding: 10px 12px; }
+      .card h2 { font-size: 13px; }
+    }
   </style>
 </head>
 <body>
-  <h1>Mini Khata</h1>
-  <p>Who owes how much, in whole rupees.</p>
+  <header>
+    <div class="wrap">
+      <h1>Mini Khata</h1>
+      <p>Who owes how much, in whole rupees.</p>
+    </div>
+  </header>
 
-  <p id="message" role="status"></p>
+  <div class="wrap">
+    <p id="message" role="status"></p>
 
-  <section>
-    <h2>Add customer</h2>
-    <form id="customer-form">
-      <label>Name
-        <input id="customer-name" type="text" autocomplete="off">
-      </label>
-      <label>Phone
-        <input id="customer-phone" type="text" autocomplete="off">
-      </label>
-      <label>Udhaar limit (Rs)
-        <input id="customer-limit" type="number" min="1" step="1">
-      </label>
-      <button type="submit">Add customer</button>
-    </form>
-  </section>
+    <div class="forms">
+      <section class="card">
+        <h2>Add customer</h2>
+        <form id="customer-form">
+          <label>Name
+            <input id="customer-name" type="text" autocomplete="off">
+          </label>
+          <label>Phone
+            <input id="customer-phone" type="text" autocomplete="off">
+          </label>
+          <label>Udhaar limit (Rs)
+            <input id="customer-limit" type="number" min="1" step="1">
+          </label>
+          <button type="submit">Add customer</button>
+        </form>
+      </section>
 
-  <section>
-    <h2>Add udhaar</h2>
-    <form id="udhaar-form">
-      <label>Phone
-        <input id="udhaar-phone" type="text" autocomplete="off">
-      </label>
-      <label>Amount (Rs)
-        <input id="udhaar-amount" type="number" min="1" step="1">
-      </label>
-      <label>Date
-        <input id="udhaar-date" type="date" required>
-      </label>
-      <button type="submit">Add udhaar</button>
-    </form>
-  </section>
+      <section class="card">
+        <h2>Add udhaar</h2>
+        <form id="udhaar-form">
+          <label>Phone
+            <input id="udhaar-phone" type="text" autocomplete="off">
+          </label>
+          <label>Amount (Rs)
+            <input id="udhaar-amount" type="number" min="1" step="1">
+          </label>
+          <label>Date
+            <input id="udhaar-date" type="date" required>
+          </label>
+          <button type="submit">Add udhaar</button>
+        </form>
+      </section>
 
-  <section>
-    <h2>Receive payment</h2>
-    <form id="payment-form">
-      <label>Phone
-        <input id="payment-phone" type="text" autocomplete="off">
-      </label>
-      <label>Amount (Rs)
-        <input id="payment-amount" type="number" min="1" step="1">
-      </label>
-      <label>Date
-        <input id="payment-date" type="date" required>
-      </label>
-      <button type="submit">Receive payment</button>
-    </form>
-  </section>
+      <section class="card">
+        <h2>Receive payment</h2>
+        <form id="payment-form">
+          <label>Phone
+            <input id="payment-phone" type="text" autocomplete="off">
+          </label>
+          <label>Amount (Rs)
+            <input id="payment-amount" type="number" min="1" step="1">
+          </label>
+          <label>Date
+            <input id="payment-date" type="date" required>
+          </label>
+          <button type="submit">Receive payment</button>
+        </form>
+      </section>
+    </div>
 
-  <section>
-    <h2>Customers</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Phone</th>
-          <th>Limit (Rs)</th>
-          <th>Balance (Rs)</th>
-        </tr>
-      </thead>
-      <tbody id="customer-rows"></tbody>
-    </table>
-  </section>
+    <section class="card table-card">
+      <h2>Customers</h2>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Limit (Rs)</th>
+              <th>Balance (Rs)</th>
+            </tr>
+          </thead>
+          <tbody id="customer-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
 
   <script src="logic.js"></script>
   <script src="ui.js"></script>

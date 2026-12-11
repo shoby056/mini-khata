@@ -32,3 +32,9 @@ Write 5 to 8 tasks. Each one needs its rule numbers and a check.
       impossible date. Check: new T12 in tests.js refuses a missing date,
       "09-12-2026" and "2026-02-30", accepts "2028-02-29", and the balance is
       unchanged after each refusal.
+- [ ] Task 10 (R6, R7): Restyle index.html only: header, three form cards, a
+      clearer message area and a bordered customer table. Same three forms,
+      same input ids, same table columns; logic.js and ui.js are not touched.
+      Check: open index.html, add a customer, add udhaar, receive a payment,
+      refresh and see the same balance; an over-limit udhaar shows a red
+      message and changes nothing; test.html still passes T1 to T12.
